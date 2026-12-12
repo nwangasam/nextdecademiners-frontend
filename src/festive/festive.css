@@ -79,10 +79,10 @@
   gap: 14px;
   margin: 0 0 18px;
   padding: 14px 14px 14px 16px;
-  border: 1px solid #f6d3d0;
+  border: 1px solid #cfe8d9;
   border-radius: 12px;
-  background: #fff7f6;
-  color: #353f52;
+  background: #f0f8f3;
+  color: #1a2233;
 }
 
 .festive-greeting img {
@@ -99,7 +99,7 @@
 .festive-greeting strong {
   display: block;
   font-size: 15px;
-  color: #a4261f;
+  color: #1e7a4c;
 }
 
 .festive-greeting p {
@@ -110,8 +110,9 @@
 
 .festive-greeting button {
   align-self: flex-start;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -122,5 +123,5 @@
 }
 
 .festive-greeting button:hover {
-  background: #fbe9e7;
+  background: #dff0e6;
 }
