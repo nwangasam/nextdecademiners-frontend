@@ -13,6 +13,15 @@ import History from './History/History';
 import AccountCard from './AccountCard/AccountCard';
 import Chart from '../Chart/Chart';
 
+// Shrink the headline figure as it gets longer so it always fits the card
+const balanceSize = (n) => {
+  const len = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n).length;
+  if (len <= 11) return { base: '36px', lg: '48px' };
+  if (len <= 14) return { base: '28px', lg: '40px' };
+  if (len <= 18) return { base: '22px', lg: '32px' };
+  return { base: '18px', lg: '26px' };
+};
+
 const sumBalance = (user) =>
   user && user.balance ? Object.values(user.balance).reduce((a, b) => a + (Number(b) || 0), 0) : 0;
 
@@ -28,7 +37,7 @@ const Amount = ({ value, hidden }) => {
   return (
     <>
       {dollars}
-      <Text as='span' fontSize={{ base: '20px', lg: '24px' }} color={colors.onDark2}>.{cents}</Text>
+      <Text as='span' fontSize='0.5em' color={colors.onDark2}>.{cents}</Text>
     </>
   );
 };
@@ -80,7 +89,9 @@ const Crypto = ({ user, token }) => {
             </Flex>
             <Text
               as='p'
-              fontSize={{ base: '36px', lg: '48px' }}
+              fontSize={balanceSize(total)}
+              wordBreak='break-word'
+              overflowWrap='anywhere'
               lineHeight='1.1'
               fontWeight='700'
               letterSpacing='-0.01em'

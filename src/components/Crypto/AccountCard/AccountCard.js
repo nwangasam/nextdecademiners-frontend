@@ -7,9 +7,9 @@ import { colors } from '../../../design/tokens';
 import { Panel, Pill } from '../../../design/ui';
 
 const Row = ({ label, value, first }) => (
-  <Flex justify='space-between' align='baseline' py={3} borderTop={first ? 'none' : `1px solid ${colors.line2}`} style={{ gap: 16 }}>
+  <Flex direction={{ base: 'column', sm: 'row' }} justify='space-between' align={{ base: 'flex-start', sm: 'baseline' }} py={3} borderTop={first ? 'none' : `1px solid ${colors.line2}`} style={{ gap: 16 }}>
     <Text fontSize='14px' color={colors.ink3} flexShrink={0}>{label}</Text>
-    <Text fontSize='14px' fontWeight='600' textAlign='right' wordBreak='break-all'>{value}</Text>
+    <Text fontSize='14px' fontWeight='600' textAlign={{ base: 'left', sm: 'right' }} overflowWrap='anywhere' minW='0'>{value}</Text>
   </Flex>
 );
 

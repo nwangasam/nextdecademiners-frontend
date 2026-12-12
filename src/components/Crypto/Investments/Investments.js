@@ -63,8 +63,8 @@ const Investments = ({ deposits, ...props }) => {
                   {coin ? ` · ${coin.name}` : ''}
                 </Text>
               </Box>
-              <Box textAlign='right' flexShrink={0}>
-                <Text fontSize='15px' fontWeight='700'>{usd(d.amount)}</Text>
+              <Box textAlign='right' flexShrink={1} minW='0' maxW='50%'>
+                <Text fontSize='15px' fontWeight='700' wordBreak='break-all'>{usd(d.amount)}</Text>
                 <Text fontSize='13px' color={colors.ink3}>{moment(d.createdAt).format('D MMM YYYY')}</Text>
               </Box>
             </Flex>

@@ -38,8 +38,8 @@ const Total = ({ user, ...props }) => {
                   <Box h='4px' w={`${share}%`} bg={coin.color} />
                 </Box>
               </Box>
-              <Box textAlign='right' flexShrink={0}>
-                <Text fontSize='15px' fontWeight='700'>{user ? usd(value) : '—'}</Text>
+              <Box textAlign='right' flexShrink={1} minW='0' maxW='50%'>
+                <Text fontSize='15px' fontWeight='700' wordBreak='break-all'>{user ? usd(value) : '—'}</Text>
                 <Text fontSize='13px' color={colors.ink3}>{coin.symbol} · {share}%</Text>
               </Box>
             </Flex>

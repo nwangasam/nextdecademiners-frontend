@@ -56,7 +56,7 @@ const Row = ({ item }) => {
       </Box>
 
       <Box textAlign={{ base: 'right', lg: 'left' }}>
-        <Text fontSize='14px' fontWeight='700'>{dep ? '+' : '−'}{usd(item.amount)}</Text>
+        <Text fontSize='14px' fontWeight='700' wordBreak='break-all'>{dep ? '+' : '−'}{usd(item.amount)}</Text>
         <Box d={{ lg: 'none' }} mt='2px'><StatusPill status={item.status} /></Box>
       </Box>
 
@@ -99,7 +99,8 @@ const List = ({ items, loading, error }) => {
 const tabStyle = {
   minH: '44px',
   px: 1,
-  mr: { base: 5, md: 6 },
+  mr: { base: 3, md: 6 },
+  flexShrink: 0,
   fontSize: '14px',
   fontWeight: '600',
   color: colors.ink3,
@@ -121,13 +122,13 @@ const History = ({ deposits, withdrawals, ...props }) => {
     <Panel as='section' aria-labelledby='his-h' {...props}>
       <Heading as='h2' id='his-h' fontSize='18px' fontWeight='700' mb={1}>Activity</Heading>
       <Tabs variant='unstyled'>
-        <TabList borderBottom={`1px solid ${colors.line}`}>
+        <TabList borderBottom={`1px solid ${colors.line}`} overflowX='auto'>
           <Tab {...tabStyle} borderBottom='2px solid transparent'>All</Tab>
           <Tab {...tabStyle} borderBottom='2px solid transparent'>
-            Deposits <Pill tone='neutral' ml={2}>{dep.length}</Pill>
+            Deposits <Pill tone='neutral' ml={{ base: 1, md: 2 }}>{dep.length}</Pill>
           </Tab>
           <Tab {...tabStyle} borderBottom='2px solid transparent'>
-            Withdrawals <Pill tone='neutral' ml={2}>{wit.length}</Pill>
+            Withdrawals <Pill tone='neutral' ml={{ base: 1, md: 2 }}>{wit.length}</Pill>
           </Tab>
         </TabList>
         <TabPanels>
