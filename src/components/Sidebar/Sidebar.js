@@ -1,136 +1,119 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Box, Flex, Text, Image } from '@chakra-ui/core';
+import { FiMessageCircle, FiLogOut, FiShield } from 'react-icons/fi';
 
-import { Flex, Stack, Box, PseudoBox, Text, Heading } from '@chakra-ui/core';
-import { AiFillHome } from 'react-icons/ai';
-import { FaCrown } from 'react-icons/fa';
-// import { ReactComponent as BitcoinCashIcon } from '../../assets/images/bitcoin-cash.svg';
-import {
-  MdAccountBalanceWallet,
-  MdAccountCircle,
-  MdAssignmentReturned,
-  MdEqualizer,
-} from 'react-icons/md';
+import logo from '../../assets/images/logo.png';
+import { colors } from '../../design/tokens';
+import { FOCUS_RING, openSupportChat } from '../../design/ui';
+import { FestiveHat } from '../../festive/Festive'; // FESTIVE
+import { NAV, isActive } from './nav';
 
-const sidebarLinks = [
-  {
-    icon: AiFillHome,
-    text: 'Dashboard',
-    color: 'blue',
-    link: '/',
-    active: true,
-  },
-  { icon: MdEqualizer, text: 'Our plans', color: 'purple', link: '/invest' },
-  {
-    icon: MdAssignmentReturned,
-    text: 'Deposit',
-    color: 'green',
-    link: '/deposit',
-  },
-  {
-    icon: MdAccountBalanceWallet,
-    text: 'Withdraw',
-    color: 'red',
-    link: '/withdraw',
-  },
-  { icon: MdAccountCircle, text: 'Profile', color: 'teal', link: '/account' },
-];
+const ITEM = {
+  display: 'flex',
+  alignItems: 'center',
+  minH: '44px',
+  px: 3,
+  borderRadius: '8px',
+  fontSize: '14px',
+  fontWeight: '600',
+  transition: 'background-color .15s ease, color .15s ease',
+  _focus: FOCUS_RING,
+};
 
-const Sidebar = ({ user, isOpen, mobile, totalBalance }) => {
-  let location = useLocation();
+const NavLink = ({ item, active }) => (
+  <Box
+    as={RouterLink}
+    to={item.to}
+    aria-current={active ? 'page' : undefined}
+    bg={active ? colors.actionSoft : 'transparent'}
+    color={active ? colors.action : colors.ink2}
+    _hover={{ bg: active ? colors.actionSoft : colors.page, color: active ? colors.action : colors.ink, textDecoration: 'none' }}
+    {...ITEM}
+  >
+    <Box as={item.icon} size='18px' mr={3} aria-hidden='true' />
+    {item.label}
+  </Box>
+);
 
-  /** Check if logged in user is an admin */
-  const adminIndex = sidebarLinks.findIndex((s) => s.link === '/admin');
-  if (adminIndex <= -1) {
-    if (user && user.isAdmin) {
-      sidebarLinks.push({
-        icon: FaCrown,
-        text: 'Admin',
-        color: 'yellow',
-        link: '/admin',
-      });
-    }
-  }
+// Desktop navigation. Below 1024px the TabBar takes over.
+const Sidebar = ({ user, logoutHandler }) => {
+  const { pathname } = useLocation();
+  const items = user && user.isAdmin ? [...NAV, { to: '/admin', label: 'Admin', icon: FiShield }] : NAV;
+
   return (
     <Flex
-      className={mobile ? 'mobile-only' : 'desktop-only'}
-      as='section'
-      left='0'
-      bg='white'
-      overflowY='auto'
+      as='aside'
+      d={{ base: 'none', lg: 'flex' }}
       direction='column'
-      m={{ base: '0' }}
+      w='248px'
+      flexShrink={0}
+      h='100vh'
+      pos='sticky'
       top='0'
-      maxW={{ base: '270px', md: 'auto' }}
-      w={{ base: '65%', md: '100%' }}
-      h={{ base: '100vh', md: 'initial' }}
-      p={{ base: '8rem 1rem 0 1rem', md: '0 1rem' }}
-      zIndex={{ base: '10', md: 'initial' }}
-      fontSize={{ base: '1.2em', md: '1em' }}
-      pos={{ base: 'fixed', md: 'initial' }}
-      display={{
-        base: !mobile ? 'none' : 'flex',
-        md: mobile ? 'none' : 'flex',
-      }}
-      boxShadow={{ base: '0px 2px 12px rgba(0,0,0,.3)', md: 'none' }}
-      transform={{
-        base: isOpen || !mobile ? 'translateX(0%)' : 'translateX(-110%)',
-      }}
-      transition='transform .3s ease-in-out'
+      bg='white'
+      borderRight={`1px solid ${colors.line}`}
+      px={4}
+      pt={6}
+      pb={5}
     >
-      <Box pl={2} d={{ base: 'none', lg: 'block' }}>
-        <Heading
-          as='h4'
-          fontSize='14px'
-          mb={0.4}
-          fontWeight='600'
-          color='rgb(103, 113, 133)'
-        >
-          Total Balance
-        </Heading>
-        <Text fontSize='32px' fontWeight='bold' color='rgb(53, 63, 82)'>
-          {totalBalance()}
-        </Text>
+      <Box px={2} mb={8}>
+        <FestiveHat left={-8} top={-14}>{/* FESTIVE */}
+          <RouterLink to='/' aria-label='NextDecadeMiners overview'>
+            <Image src={logo} alt='NextDecadeMiners' h='32px' />
+          </RouterLink>
+        </FestiveHat>
       </Box>
-      <Stack as='ul' mt={{ base: 5, md: 8 }}>
-        {[
-          ...sidebarLinks.map((l, i) => {
-            const active = location.pathname === l.link ? true : false;
-            l.active = active;
-            return (
-              <Link key={l.link + i} to={l.link}>
-                <Flex
-                  cursor='pointer'
-                  as='li'
-                  borderRadius='4px'
-                  overflow='hidden'
-                  bg={l.active ? `${l.color}.100` : 'transparent'}
-                  color={l.active ? `${l.color}.600` : 'rgb(103, 113, 133)'}
-                  mb={2}
-                >
-                  <PseudoBox
-                    _hover={{ color: `${l.color}.600`, bg: `${l.color}.100` }}
-                    p={3}
-                    d='flex'
-                    w='100%'
-                    alignItems='center'
-                    justifyContent={{ md: 'center', lg: 'flex-start' }}
-                  >
-                    <Box as={l.icon} size='20px'></Box>
-                    <Text
-                      ml={4}
-                      fontWeight='normal'
-                      d={{ md: 'none', lg: 'block' }}
-                    >
-                      {l.text}
-                    </Text>
-                  </PseudoBox>
-                </Flex>
-              </Link>
-            );
-          }),
-        ]}
-      </Stack>
+
+      <Box as='nav' aria-label='Main'>
+        <Flex as='ul' direction='column' style={{ gap: 4 }}>
+          {items.map((item) => (
+            <li key={item.to}>
+              <NavLink item={item} active={isActive(item, pathname)} />
+            </li>
+          ))}
+        </Flex>
+      </Box>
+
+      <Box mt='auto'>
+        <Box bg={colors.page} borderRadius='12px' p={4} mb={3}>
+          <Flex align='center' mb={1} color={colors.ink}>
+            <Box as={FiMessageCircle} size='16px' mr={2} aria-hidden='true' />
+            <Text fontSize='14px' fontWeight='700'>Need help?</Text>
+          </Flex>
+          <Text fontSize='13px' lineHeight='20px' color={colors.ink2} mb={3}>
+            Chat with support about deposits, withdrawals or your account.
+          </Text>
+          <Box
+            as='button'
+            type='button'
+            onClick={openSupportChat}
+            fontSize='13px'
+            fontWeight='700'
+            color={colors.action}
+            minH='44px'
+            borderRadius='6px'
+            _hover={{ textDecoration: 'underline' }}
+            _focus={FOCUS_RING}
+          >
+            Chat with us
+          </Box>
+        </Box>
+        <Box
+          as='button'
+          type='button'
+          onClick={() => logoutHandler()}
+          w='full'
+          textAlign='left'
+          bg='transparent'
+          color={colors.ink2}
+          _hover={{ bg: colors.page, color: colors.ink }}
+          {...ITEM}
+        >
+          <Box as={FiLogOut} size='18px' mr={3} aria-hidden='true' />
+          Sign out
+        </Box>
+      </Box>
     </Flex>
   );
 };

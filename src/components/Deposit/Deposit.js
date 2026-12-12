@@ -1,264 +1,239 @@
-import React, { useState } from "react";
-import {
-  Flex,
-  Box,
-  Heading,
-  Text,
-  InputGroup,
-  InputRightElement,
-  Stack,
-  Select,
-  Image,
-  Input,
-  Button,
-  useClipboard,
-  Scale,
-  AlertDialog,
-  AlertDialogOverlay,
-  AlertDialogCloseButton,
-  AlertDialogHeader,
-  AlertDialogContent,
-  AlertDialogBody,
-  AlertDialogFooter,
-  useDisclosure,
-} from "@chakra-ui/core";
-import { FaBitcoin, FaEthereum } from "react-icons/fa";
-import { ReactComponent as BitcoinCashIcon } from "../../assets/images/bitcoin-cash.svg";
+import React, { useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
+import { Box, Flex, Grid, Text, Input, useClipboard } from '@chakra-ui/core';
+import { QRCodeSVG } from 'qrcode.react';
+import { FiAlertTriangle, FiCheck, FiCopy, FiCheckCircle } from 'react-icons/fi';
 
-import { MdArrowDropDown } from "react-icons/md";
+import { colors, usd, COINS } from '../../design/tokens';
+import { PLANS, planForAmount, planRange } from '../../design/plans';
+import { NdmButton, PlanBadge, CoinIcon, Pill, openSupportChat } from '../../design/ui';
+import { FlowShell, FlowTitle, FieldLabel, Choice, textInput, SummaryRow } from '../../design/Flow';
 
-const crypto = {
-  bitcoin: {
-    label: "Bitcoin (BTC)",
-    color: "orange",
-    // address: "1BuFZ5pJMoZfibcTeuEMPwvp5GbG4gu6pq",
-    address: "1PV3JopimpWk4S2DHBjWdfNbVXyhqTk9Bb",
-    walletAccount: "My Bitcoin Wallet",
-    symb: "BTC",
-    icon: FaBitcoin,
-  },
-  ethereum: {
-    label: "Ethereum (ETH)",
-    color: "gray",
-    // address: "0x1a6f6a40c259d4408970a1fdea40f5f1c11b72a6",
-    address: "0x2F67e3928544099543cF0948b00186B7268B7278",
-    walletAccount: "My Ethereum Wallet",
-    symb: "ETH",
-    icon: FaEthereum,
-  },
-  "bitcoin-cash": {
-    label: "Bitcoin (BCH)",
-    color: "yellow",
-    address: "qzmz4c2s0dhrdssj7lapfgnevqy3nr539qnpjf8ant",
-    walletAccount: "My Bitcoin Cash Wallet",
-    symb: "BCH",
-    icon: BitcoinCashIcon,
-  },
-  plans: [
-    "1.4% Profit in 24 hrs",
-    "4% Profit in 65 min",
-    "10% Profit in 24 hrs",
-    "15% Profit in 7 days",
-  ],
+// Where each currency is received
+const ADDRESSES = {
+  bitcoin: '1PV3JopimpWk4S2DHBjWdfNbVXyhqTk9Bb',
+  ethereum: '0x2F67e3928544099543cF0948b00186B7268B7278',
+  'bitcoin-cash': 'qzmz4c2s0dhrdssj7lapfgnevqy3nr539qnpjf8ant',
 };
 
+const STEPS = ['Amount', 'Send crypto', 'Done'];
+const MIN = PLANS[0].min;
+const MAX = PLANS[PLANS.length - 1].max;
+
 const Deposit = (props) => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const btnRef = React.useRef();
-  const cancelRef = React.useRef();
+  const preset = new URLSearchParams(props.location.search).get('plan');
+  const presetPlan = PLANS.find((p) => p.id === preset);
 
-  const [currencyId, setCurrencyId] = useState("bitcoin");
-
-  const { onCopy, hasCopied } = useClipboard(crypto[currencyId].address);
-  const [plan, setPlans] = useState("1.4% Profit in 24 hrs");
-  const [amount, setAmount] = useState();
-
-  const inputChangeHandler = (e, cb) => cb(e.target.value);
+  const [step, setStep] = useState(1);
+  const [currencyId, setCurrencyId] = useState('bitcoin');
+  const [amount, setAmount] = useState(presetPlan ? String(presetPlan.min) : '');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleDeposit = () => {
-    onClose();
-    if (!props.user._id) return;
+  const coin = COINS[currencyId];
+  const address = ADDRESSES[currencyId];
+  const { onCopy, hasCopied } = useClipboard(address);
+
+  const value = Number(amount);
+  const plan = planForAmount(value);
+  const valid = amount !== '' && Number.isFinite(value) && !!plan;
+  const hint =
+    amount === ''
+      ? 'Plans start at $100.'
+      : value < MIN
+      ? `The smallest deposit is ${usd(MIN)}.`
+      : value > MAX
+      ? `The largest deposit is ${usd(MAX)}.`
+      : plan
+      ? `${plan.name} plan: ${planRange(plan)}`
+      : '';
+  const perCycle = plan ? (value * parseFloat(plan.rate)) / 100 : 0;
+
+  const close = () => props.history.push('/');
+  const back = () => (step === 1 ? close() : setStep(step - 1));
+
+  const send = () => {
+    if (!props.user || !props.user._id || loading) return;
     setLoading(true);
+    setError('');
     fetch(`${process.env.REACT_APP_API_URL}/api/user/deposit`, {
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         Authorization: `Bearer ${props.token}`,
       },
       body: JSON.stringify({
         currency: currencyId,
-        amount,
-        plan,
+        amount: value,
+        plan: plan.planString,
         user: props.user,
         email: props.user.email,
       }),
     })
-      .then((res) => res.json())
-      .then((result) => {
-        props.history.replace("/");
+      .then((res) => {
+        if (!res.ok) throw new Error('failed');
         setLoading(false);
+        setStep(3);
       })
-      .catch((err) => {
+      .catch(() => {
         setLoading(false);
-        console.log(err);
+        setError('We could not send your request. Check your connection and try again, or chat with us.');
       });
   };
 
   return (
-    <Box gridColumn={{ lg: "2 / 3" }}>
-      <Flex align="center" mb={8}>
-        <Box
-          as={crypto[currencyId].icon}
-          size="40px"
-          mr={4}
-          color={`${crypto[currencyId].color}.400`}
-        />
-        <Heading size="lg" color="#353f52">
-          Deposit {crypto[currencyId].label}
-        </Heading>
-      </Flex>
-      <Stack spacing={2}>
-        <Text fontSize="18px" fontWeight="500">
-          Currency
-        </Text>
-        <Select
-          size="lg"
-          icon={MdArrowDropDown}
-          iconSize={8}
-          value={currencyId}
-          onChange={(e) => inputChangeHandler(e, setCurrencyId)}
+    <FlowShell title='Make a deposit' step={step} steps={STEPS} onBack={back} onClose={close}>
+      {step === 1 && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (valid) setStep(2);
+          }}
+          noValidate
         >
-          <option value="bitcoin">Bitcoin</option>
-          <option value="ethereum">Ethereum</option>
-          <option value="bitcoin-cash">Bitcoin Cash</option>
-        </Select>
-      </Stack>
-      <Stack spacing={2} my={5}>
-        <Text fontSize="18px" fontWeight="500">
-          Choose an Investment Plan
-        </Text>
-        <Select
-          size="lg"
-          icon={MdArrowDropDown}
-          iconSize={8}
-          value={plan}
-          onChange={(e) => inputChangeHandler(e, setPlans)}
-        >
-          {crypto.plans.map((_, i) => (
-            <option value={_} key={i + Math.random()}>
-              {_}
-            </option>
-          ))}
-        </Select>
-      </Stack>
-      <Stack spacing={2} my={5}>
-        <Text fontSize="18px" fontWeight="500">
-          Receive to
-        </Text>
-        <Select
-          size="lg"
-          icon={MdArrowDropDown}
-          iconSize={8}
-          value={crypto[currencyId].walletAccount}
-          onChange={() => true}
-        >
-          <option value="MyWallet">{crypto[currencyId].walletAccount}</option>
-        </Select>
-      </Stack>
+          <FlowTitle>How much would you like to invest?</FlowTitle>
 
-      <Stack spacing={2} my={5}>
-        <Text fontSize="18px" fontWeight="500">
-          Amount to deposit($)
-        </Text>
-        <Flex align="center" w="100%">
-          <Flex flex="1">
-            <InputGroup size="lg" w="full">
-              <Input
-                type="number"
-                placeholder="$0.00"
-                onChange={(e) => inputChangeHandler(e, setAmount)}
-              />
-              <InputRightElement
-                children={
-                  <Text fontSize="14px" fontWeight="500" color="gray.300">
-                    USD
-                  </Text>
-                }
-              />
-            </InputGroup>
-          </Flex>
-        </Flex>
-      </Stack>
+          <Box as='fieldset' style={{ border: 0, padding: 0, margin: '0 0 24px', minWidth: 0 }}>
+            <FieldLabel as='legend'>Currency</FieldLabel>
+            <Grid templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }} gap={3}>
+              {Object.values(COINS).map((c) => (
+                <Choice key={c.id} name='currency' value={c.id} checked={currencyId === c.id} onChange={() => setCurrencyId(c.id)}>
+                  <CoinIcon currency={c.id} size={28} mr={3} />
+                  <Text fontSize='14px' fontWeight='700'>{c.name}</Text>
+                </Choice>
+              ))}
+            </Grid>
+          </Box>
 
-      <Box w="100%" my={4}>
-        <Image
-          mx="auto"
-          src={`https://chart.googleapis.com/chart?cht=qr&chs=200x200&chl=${crypto[currencyId].address}`}
-          alt={`${currencyId} crypto address`}
-        />
-      </Box>
+          <Box mb={6}>
+            <FieldLabel htmlFor='dep-amount'>Amount (USD)</FieldLabel>
+            <Input
+              id='dep-amount'
+              type='number'
+              inputMode='decimal'
+              min={MIN}
+              max={MAX}
+              step='any'
+              placeholder='$0.00'
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              aria-describedby='dep-hint'
+              aria-invalid={amount !== '' && !valid}
+              {...textInput}
+            />
+            <Text id='dep-hint' fontSize='13px' mt={2} color={amount !== '' && !valid ? colors.error : colors.ink3}>
+              {hint}
+            </Text>
+          </Box>
 
-      <Stack spacing={2}>
-        <Text fontSize="18px" fontWeight="500">
-          Send crypto to this address
-        </Text>
-        <Flex mb={2}>
-          <Input
-            value={crypto[currencyId].address}
-            isReadOnly
-            placeholder="Send crypto to this address"
-          />
-          <Button onClick={onCopy} ml={2}>
-            {hasCopied ? "Copied" : "Copy"}
-          </Button>
-        </Flex>
-      </Stack>
-      <>
-        <Button
-          w="full"
-          size="lg"
-          my={5}
-          bg="green.100"
-          color="green.600"
-          ref={btnRef}
-          isDisabled={loading}
-          isLoading={loading}
-          loadingText="Sending request..."
-          onClick={onOpen}
-        >
-          SAVE &amp; Make Deposit Request
-        </Button>
-        <Scale in={isOpen}>
-          {(styles) => (
-            <AlertDialog
-            isCentered
-              leastDestructiveRef={cancelRef}
-              finalFocusRef={btnRef}
-              onClose={onClose}
-              isOpen={true}
-            >
-              <AlertDialogOverlay opacity={styles.opacity} />
-              <AlertDialogContent {...styles}>
-                <AlertDialogHeader>Make Deposit</AlertDialogHeader>
-                <AlertDialogCloseButton />
-                <AlertDialogBody>
-                  Are you sure you want to send Deposit request?
-                </AlertDialogBody>
-                <AlertDialogFooter>
-                  <Button ref={cancelRef} onClick={onClose}>
-                    No
-                  </Button>
-                  <Button variantColor="green" ml={3} isDisabled={!props.user._id} onClick={handleDeposit}>
-                    Yes
-                  </Button>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+          <Box as='fieldset' style={{ border: 0, padding: 0, margin: '0 0 24px', minWidth: 0 }}>
+            <FieldLabel as='legend'>Plan for this amount</FieldLabel>
+            <Box as='ul'>
+              {PLANS.map((p) => {
+                const on = plan && plan.id === p.id;
+                return (
+                  <Flex
+                    as='li'
+                    key={p.id}
+                    align='center'
+                    mb={2}
+                    px={4}
+                    py={3}
+                    bg={on ? colors.actionSoft : 'white'}
+                    border={`${on ? 2 : 1}px solid ${on ? colors.action : colors.line}`}
+                    borderRadius='8px'
+                    opacity={on || !plan ? 1 : 0.55}
+                    aria-current={on ? 'true' : undefined}
+                  >
+                    <PlanBadge plan={p} size={36} />
+                    <Box ml={3} flex='1' minW='0'>
+                      <Text fontSize='14px' fontWeight='700'>{p.name} · {p.rate} {p.every}</Text>
+                      <Text fontSize='13px' color={colors.ink3}>{planRange(p)}</Text>
+                    </Box>
+                    {on && <Pill tone='action'>Selected</Pill>}
+                  </Flex>
+                );
+              })}
+            </Box>
+          </Box>
+
+          {valid && (
+            <Box bg='white' border={`1px solid ${colors.line}`} borderRadius='12px' px={4} mb={6}>
+              <SummaryRow first label='You invest' value={usd(value)} />
+              <SummaryRow label='Plan' value={`${plan.name} · ${plan.rate} ${plan.every}`} />
+              <SummaryRow strong label='Each cycle earns' value={usd(perCycle)} />
+            </Box>
           )}
-        </Scale>
-      </>
-    </Box>
+
+          <NdmButton type='submit' w='full' isDisabled={!valid}>Continue to payment</NdmButton>
+        </form>
+      )}
+
+      {step === 2 && (
+        <Box>
+          <FlowTitle>Send {usd(value)} in {coin.name}</FlowTitle>
+
+          <Flex bg={colors.warningTint} color={colors.warning} borderRadius='12px' p={4} mb={5} role='note'>
+            <Box as={FiAlertTriangle} size='20px' mr={3} mt='2px' flexShrink={0} aria-hidden='true' />
+            <Box>
+              <Text fontSize='14px' fontWeight='700'>Send only {coin.name} ({coin.symbol}) to this address</Text>
+              <Text fontSize='14px' mt={1}>
+                Other coins sent here can’t be recovered. Send the full amount, then confirm below so we can match it.
+              </Text>
+            </Box>
+          </Flex>
+
+          <Box bg='white' border={`1px solid ${colors.line}`} borderRadius='12px' p={5} mb={5}>
+            <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'center' }} mb={5} style={{ gap: 20 }}>
+              <Box p={2} border={`1px solid ${colors.line}`} borderRadius='8px' alignSelf={{ base: 'center', sm: 'auto' }} flexShrink={0}>
+                <QRCodeSVG value={address} size={148} style={{ width: 148, height: 148, display: 'block' }} fgColor={colors.navy} role='img' title={`QR code for the ${coin.name} address below`} />
+              </Box>
+              <Box>
+                <Text fontSize='13px' color={colors.ink3}>Amount to send</Text>
+                <Text fontSize='20px' fontWeight='700' mb={3}>{usd(value)} in {coin.symbol}</Text>
+                <Text fontSize='13px' color={colors.ink3}>Network</Text>
+                <Text fontSize='15px' fontWeight='700'>{coin.name} ({coin.symbol})</Text>
+              </Box>
+            </Flex>
+            <FieldLabel>{coin.name} address</FieldLabel>
+            <Box id='dep-address' bg={colors.page} border={`1px solid ${colors.line}`} borderRadius='8px' p={3} fontFamily='Menlo, monospace' fontSize='14px' wordBreak='break-all' mb={3} tabIndex={0}>
+              {address}
+            </Box>
+            <NdmButton type='button' kind='soft' size='sm' onClick={onCopy} icon={hasCopied ? FiCheck : FiCopy} aria-live='polite'>
+              {hasCopied ? 'Copied' : 'Copy address'}
+            </NdmButton>
+          </Box>
+
+          {error && (
+            <Text role='alert' fontSize='14px' color={colors.error} bg={colors.errorTint} borderRadius='8px' p={3} mb={4}>
+              {error}
+            </Text>
+          )}
+          <NdmButton w='full' onClick={send} isLoading={loading} loadingText='Sending request' isDisabled={!props.user || !props.user._id}>
+            I’ve sent {usd(value)}
+          </NdmButton>
+          <Text fontSize='13px' color={colors.ink3} mt={4}>
+            Your deposit shows as pending until our team confirms the payment.
+          </Text>
+        </Box>
+      )}
+
+      {step === 3 && (
+        <Box textAlign='center' pt={4}>
+          <Flex w='64px' h='64px' mx='auto' mb={5} borderRadius='999px' bg={colors.successTint} color={colors.success} align='center' justify='center'>
+            <Box as={FiCheckCircle} size='32px' aria-hidden='true' />
+          </Flex>
+          <FlowTitle>We have your deposit request</FlowTitle>
+          <Text fontSize='16px' color={colors.ink2} mb={6}>
+            {usd(value)} in {coin.name} on the {plan.name} plan is pending. It starts earning once our team confirms the payment, and you can follow it in your activity.
+          </Text>
+          <Flex direction={{ base: 'column', sm: 'row' }} justify='center' style={{ gap: 12 }}>
+            <NdmButton as={RouterLink} to='/'>Back to overview</NdmButton>
+            <NdmButton kind='secondary' onClick={openSupportChat}>Chat with us</NdmButton>
+          </Flex>
+        </Box>
+      )}
+    </FlowShell>
   );
 };
 

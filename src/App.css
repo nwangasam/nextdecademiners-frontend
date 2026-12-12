@@ -1,7 +1,7 @@
 html,
 body {
   font-family: 'Montserrat', sans-serif;
-  scroll-behavior: smooth;
+  /* no global smooth scrolling: keyboard focus must land at once; menu jumps scroll smoothly in JS */
 }
 
 body {
@@ -70,3 +70,54 @@ ul {
   padding: .3rem;
   border-radius: 4px;
 }  */
+
+/* Google Translate gadget in the navy footer: readable colours (its own CSS is grey on white) */
+#google_translate_element .goog-te-gadget,
+#google_translate_element .goog-te-gadget a,
+#google_translate_element .goog-te-gadget span {
+  color: #b9c3da !important;
+}
+#google_translate_element select.goog-te-combo {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #22304f;
+  border-radius: 8px;
+  background: #22304f;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+/* Choice cards (currency, plan): a real radio input stretched over the card keeps
+   keyboard and screen-reader behaviour; the card paints the state. */
+.choice {
+  position: relative;
+  display: block;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice input:disabled {
+  cursor: not-allowed;
+}
+.choice input:focus-visible + .choice-box {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #2b6cb0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

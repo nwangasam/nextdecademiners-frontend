@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="44" viewBox="0 0 240 44">
+  <defs>
+    <radialGradient id="radial-gradient-1" cx="30.5" cy="27.5" r="10.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff8a80"/>
+      <stop offset="1" stop-color="#d7332b"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-2" cx="89.5" cy="27.5" r="10.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#e7a314"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-3" cx="150.5" cy="27.5" r="10.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8cf0b4"/>
+      <stop offset="1" stop-color="#1e9a55"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-4" cx="209.5" cy="27.5" r="10.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a9d4ff"/>
+      <stop offset="1" stop-color="#2b6cb0"/>
+    </radialGradient>
+  </defs>
+  <title>NDM festive</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M0 3 C40 20 80 20 120 3 C160 20 200 20 240 3 L240 5 C200 22 160 22 120 5 C80 22 40 22 0 5 Z" fill="#3e6b4f"/>
+    <path d="M28.5 13 L32.5 13 C33.328 13 34 13.672 34 14.5 L34 17.5 C34 18.328 33.328 19 32.5 19 L28.5 19 C27.672 19 27 18.328 27 17.5 L27 14.5 C27 13.672 27.672 13 28.5 13 Z" fill="#9aa7be"/>
+    <path d="M23 27.5 C23 21.701 26.358 17 30.5 17 C34.642 17 38 21.701 38 27.5 C38 33.299 34.642 38 30.5 38 C26.358 38 23 33.299 23 27.5 Z" fill="url(#radial-gradient-1)"/>
+    <path d="M87.5 13 L91.5 13 C92.328 13 93 13.672 93 14.5 L93 17.5 C93 18.328 92.328 19 91.5 19 L87.5 19 C86.672 19 86 18.328 86 17.5 L86 14.5 C86 13.672 86.672 13 87.5 13 Z" fill="#9aa7be"/>
+    <path d="M82 27.5 C82 21.701 85.358 17 89.5 17 C93.642 17 97 21.701 97 27.5 C97 33.299 93.642 38 89.5 38 C85.358 38 82 33.299 82 27.5 Z" fill="url(#radial-gradient-2)"/>
+    <path d="M148.5 13 L152.5 13 C153.328 13 154 13.672 154 14.5 L154 17.5 C154 18.328 153.328 19 152.5 19 L148.5 19 C147.672 19 147 18.328 147 17.5 L147 14.5 C147 13.672 147.672 13 148.5 13 Z" fill="#9aa7be"/>
+    <path d="M143 27.5 C143 21.701 146.358 17 150.5 17 C154.642 17 158 21.701 158 27.5 C158 33.299 154.642 38 150.5 38 C146.358 38 143 33.299 143 27.5 Z" fill="url(#radial-gradient-3)"/>
+    <path d="M207.5 13 L211.5 13 C212.328 13 213 13.672 213 14.5 L213 17.5 C213 18.328 212.328 19 211.5 19 L207.5 19 C206.672 19 206 18.328 206 17.5 L206 14.5 C206 13.672 206.672 13 207.5 13 Z" fill="#9aa7be"/>
+    <path d="M202 27.5 C202 21.701 205.358 17 209.5 17 C213.642 17 217 21.701 217 27.5 C217 33.299 213.642 38 209.5 38 C205.358 38 202 33.299 202 27.5 Z" fill="url(#radial-gradient-4)"/>
+  </g>
+</svg>

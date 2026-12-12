@@ -13,7 +13,7 @@ const Withdrawals = React.forwardRef((props, ref) => {
   } = useFetchAdminData('/withdrawals', props.token);
 
   return (
-    <TabPanel ref={ref} {...props}>
+    <TabPanel ref={ref} {...props} px={0} pb={0}>
       <Skeleton isLoaded>
         {withdrawals &&
           withdrawals.map((withdrawal, i) => (
@@ -26,7 +26,7 @@ const Withdrawals = React.forwardRef((props, ref) => {
             />
           ))}
         {loading && <LoadingSkeleton loading={loading} />}
-        {error && <p>Error loading withdrawals</p>}
+        {error && <p role='alert'>We could not load withdrawals. Reload the page to try again.</p>}
       </Skeleton>
     </TabPanel>
   );

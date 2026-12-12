@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="56" viewBox="0 0 64 56">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="33" y1="7.242" x2="33" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e8463c"/>
+      <stop offset="1" stop-color="#b5221c"/>
+    </linearGradient>
+  </defs>
+  <title>NDM santa hat</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M8 40 C12 16 28 4 44 8 C52 10 58 18 58 30 C52 22 46 20 42 24 C46 30 48 36 48 40 Z" fill="url(#linear-gradient-1)"/>
+    <path d="M10.5 38 L45.5 38 C49.09 38 52 40.91 52 44.5 L52 44.5 C52 48.09 49.09 51 45.5 51 L10.5 51 C6.91 51 4 48.09 4 44.5 L4 44.5 C4 40.91 6.91 38 10.5 38 Z" fill="#ffffff"/>
+    <path d="M50 32.5 C50 28.91 52.91 26 56.5 26 C60.09 26 63 28.91 63 32.5 C63 36.09 60.09 39 56.5 39 C52.91 39 50 36.09 50 32.5 Z" fill="#ffffff"/>
+  </g>
+</svg>

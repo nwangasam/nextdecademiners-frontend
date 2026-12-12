@@ -1,107 +1,112 @@
-import React from "react";
-import {
-  Flex,
-  Box,
-  Heading,
-  Text,
-  Tabs,
-  TabList,
-  Badge,
-  Tab,
-  TabPanels,
-} from "@chakra-ui/core";
+import React, { useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
+import { Box, Flex, Grid, Text } from '@chakra-ui/core';
+import { FiDownload, FiUpload, FiEye, FiEyeOff } from 'react-icons/fi';
 
-import Deposits from "./Deposits/Deposits";
-import Withdrawals from "./Withdrawals/Withdrawals";
-import Total from "./Total/Total";
-import AccountCard from "./AccountCard/AccountCard";
+import useFetchUserData from '../../hooks/useFetchUserData';
+import { colors } from '../../design/tokens';
+import { NdmButton, Pill, FOCUS_RING } from '../../design/ui';
+import { FestiveGreeting } from '../../festive/Festive'; // FESTIVE
+import Investments from './Investments/Investments';
+import Total from './Total/Total';
+import History from './History/History';
+import AccountCard from './AccountCard/AccountCard';
+import Chart from '../Chart/Chart';
 
-import useUserDataTotals from "../../hooks/useUserDataTotals";
+const sumBalance = (user) =>
+  user && user.balance ? Object.values(user.balance).reduce((a, b) => a + (Number(b) || 0), 0) : 0;
 
-const Crypto = ({ user, totalBal, token }) => {
-  const { total, error } = useUserDataTotals(token);
+// Dollars big, cents small
+const Amount = ({ value, hidden }) => {
+  if (hidden) return <span aria-label='Balance hidden'>••••••</span>;
+  const [dollars, cents] = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  })
+    .format(value)
+    .split('.');
+  return (
+    <>
+      {dollars}
+      <Text as='span' fontSize={{ base: '20px', lg: '24px' }} color={colors.onDark2}>.{cents}</Text>
+    </>
+  );
+};
 
-  console.log("CRYPTO is rendering...");
+const Crypto = ({ user, token }) => {
+  const [hidden, setHidden] = useState(false);
+  const deposits = useFetchUserData('/deposits', token);
+  const withdrawals = useFetchUserData('/withdrawals', token);
 
-  const stats = [
-    { id: "total", text: "Cryptos", total: null, color: "purple" },
-    {
-      id: "investments",
-      text: "Deposits",
-      total: total.deposits,
-      color: "green",
-    },
-    {
-      id: "withdrawals",
-      text: "Withdrawals",
-      total: total.withdrawals,
-      color: "red",
-    },
-  ];
+  const total = sumBalance(user);
 
   return (
-    <Box gridColumn={{ lg: "2 / 3" }} position="relative">
-      <Flex
-        align="center"
-        justify="space-between"
-        d={{ base: "none", lg: "flex" }}
-      >
-        <Heading
-          fontSize="16px"
-          fontWeight="500"
-          color="rgb(152, 161, 178)"
-          as="h3"
-        >
-          Total Balance
-        </Heading>
-        <Text fontSize="32px" fontWeight="500" color="rgb(53, 63, 82)">
-          {user && totalBal()}
-        </Text>
-      </Flex>
+    <Box>
+      <FestiveGreeting user={user} /> {/* FESTIVE */}
 
-      <Tabs variant="enclosed" mt={{ lg: 5 }} minH="300px" size="lg">
-        <TabList mb="1em">
-          {stats.map((stat, i) => {
-            return (
-              <Tab key={i + stat.text} flexWrap="wrap" display="flex">
-                {stat.text}&nbsp;
-                {stat.total && (
-                  <Badge as="span" variantColor={!error ? stat.color : "red"}>
-                    {!error ? stat.total : "!!"}
-                  </Badge>
-                )}
-                &nbsp;
-              </Tab>
-            );
-          })}
-        </TabList>
+      <Grid templateColumns={{ base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 360px' }} gap={5} alignItems='start'>
+        <Box d={{ base: 'contents', lg: 'block' }}>
+          <Box
+            order={1}
+            bg={colors.navy}
+            color={colors.onDark}
+            borderRadius='16px'
+            p={{ base: 5, lg: '28px' }}
+            mb={{ lg: 5 }}
+          >
+            <Flex align='center' justify='space-between' wrap='wrap' style={{ gap: 8 }}>
+              <Flex align='center' color={colors.onDark2} fontSize='14px'>
+                Total balance
+                <Box
+                  as='button'
+                  type='button'
+                  onClick={() => setHidden((h) => !h)}
+                  aria-label={hidden ? 'Show balance' : 'Hide balance'}
+                  aria-pressed={hidden}
+                  ml={1}
+                  w='44px'
+                  h='44px'
+                  d='flex'
+                  alignItems='center'
+                  justifyContent='center'
+                  borderRadius='8px'
+                  _hover={{ color: 'white' }}
+                  _focus={FOCUS_RING}
+                >
+                  <Box as={hidden ? FiEyeOff : FiEye} size='16px' />
+                </Box>
+              </Flex>
+              {user && user.isAdminDeposit && <Pill tone='dark'>Admin initiated deposit</Pill>}
+            </Flex>
+            <Text
+              as='p'
+              fontSize={{ base: '36px', lg: '48px' }}
+              lineHeight='1.1'
+              fontWeight='700'
+              letterSpacing='-0.01em'
+              mt={1}
+            >
+              {user ? <Amount value={total} hidden={hidden} /> : '—'}
+            </Text>
+            <Text fontSize='14px' color={colors.onDark2} mt={3} mb={5}>
+              Across Bitcoin, Ethereum and Bitcoin Cash
+            </Text>
+            <Grid templateColumns={{ base: '1fr 1fr', sm: 'auto auto' }} gap={3} justifyContent={{ sm: 'start' }}>
+              <NdmButton as={RouterLink} to='/deposit' icon={FiDownload}>Deposit</NdmButton>
+              <NdmButton as={RouterLink} to='/withdraw' kind='dark' icon={FiUpload}>Withdraw</NdmButton>
+            </Grid>
+          </Box>
 
-        <TabPanels as="ul">
-          <Total user={user} />
-          <Deposits token={token} />
-          <Withdrawals token={token} />
-        </TabPanels>
-      </Tabs>
+          <Investments order={2} deposits={deposits} mb={{ lg: 5 }} />
+          <History order={4} deposits={deposits} withdrawals={withdrawals} />
+        </Box>
 
-      <AccountCard user={user} />
-
-      {user?.idUrl && (
-        <div
-          style={{
-            aspectRatio: "1.586",
-            width: "100%",
-            maxWidth: "360px",
-            backgroundImage: `url(${user.idUrl})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            filter: "grayscale(10%)",
-             opacity: 0.95,
-            borderRadius: "8px",
-            margin: "0 auto", // centers the element horizontally
-          }}
-        ></div>
-      )}
+        <Box d={{ base: 'contents', lg: 'block' }}>
+          <Total order={3} user={user} mb={{ lg: 5 }} />
+          <Chart order={5} mb={{ lg: 5 }} />
+          <AccountCard order={6} user={user} />
+        </Box>
+      </Grid>
     </Box>
   );
 };

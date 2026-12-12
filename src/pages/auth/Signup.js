@@ -1,29 +1,9 @@
 import React, { Component } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
-import {
-  FormControl,
-  FormLabel,
-  Input,
-  Alert,
-  AlertIcon,
-  AlertTitle,
-  CloseButton,
-  InputGroup,
-  Divider,
-  InputLeftAddon,
-  InputRightElement,
-  Stack,
-  FormHelperText,
-  Button,
-  Image,
-  Text,
-  Icon,
-  Link,
-  Box,
-  Heading,
-} from '@chakra-ui/core';
+import { Text } from '@chakra-ui/core';
 
-import Logo from '../../assets/images/logo.png';
+import { colors } from '../../design/tokens';
+import { NdmButton } from '../../design/ui';
+import { AuthLayout, AuthError, Field, TextField, PasswordField } from './AuthLayout';
 import { required, length, email } from '../../util/validators';
 
 class Signup extends Component {
@@ -95,284 +75,41 @@ class Signup extends Component {
 
   render() {
     const { signupForm, formIsValid } = this.state;
+    const f = signupForm;
+    const matches = f.confirmPassword.value === f.password.value;
+    const err = this.props.error;
+    const errText = (err && (err.msg || err.message || (typeof err === 'string' ? err : ''))) || '';
+    const serverAbout = (word) => errText.toLowerCase().includes(word);
+
+    const bad = (name, message) => f[name].touched && !f[name].valid && message;
+
     return (
-      <>
-        <Box
-          // bg='#152136'
-          bg='#F5F5F5'
-          w='full'
-          pos='fixed'
-          top='0'
-          bottom='0'
-          zIndex='-999'
-        ></Box>
-        <Box
-          maxW='540px'
-          w='92%'
-          boxShadow='inset 0 0.4rem 2rem rgba(0,0,0,.1)'
-          bg='white'
-          borderRadius='8px'
-          margin='3rem auto 7rem'
-          p={5}
-          py='2rem'
-        >
-          <Box
-            textAlign='center'
-            w='80%'
-            mx='auto'
-            margin='auto auto 2.4rem'
-            p={'8px'}
-          >
-            <RouterLink to='/'>
-              <Image
-                src={Logo}
-                alt='Nextdecademiners logo'
-                mx='auto'
-                width='85%'
-              />
-            </RouterLink>
-          </Box>
-          <Heading
-            mb={8}
-            fontSize={{ base: '27px', lg: '30px' }}
-            textAlign='center'
-            fontWeight='400'
-          >
-            Create an Account
-          </Heading>
-          {this.props.error && (
-            <Alert status='error' my={4}>
-              <AlertIcon />
-              <AlertTitle mr={2}>
-                {this.props.error.message || this.props.error.msg}
-              </AlertTitle>
-              <CloseButton
-                position='absolute'
-                right='8px'
-                top='8px'
-                onClick={this.props.handleError}
-              />
-            </Alert>
-          )}
-          <form onSubmit={(e) => this.props.onSignup(e, signupForm)}>
-            <Stack spacing={4} mb={4}>
-              <FormControl isRequired>
-                <FormLabel htmlFor='name'>Username</FormLabel>
-                <InputGroup>
-                  <InputLeftAddon
-                    children={<Icon name='phone' color='gray.300' />}
-                  />
-                  <Input
-                    boxShadow={'inset 0 1px 2px rgba(27,31,35,.075)'}
-                    name='name'
-                    placeholder='e.g. john doe'
-                    type='text'
-                    onChange={this.inputChangeHandler}
-                    value={signupForm['name'].value}
-                    valid={signupForm['name'].valid}
-                  />
-                  {signupForm['name'].touched && (
-                    <InputRightElement
-                      style={{ transition: 'all .3s ease' }}
-                      children={
-                        <Icon
-                          name={signupForm['name'].valid ? 'check' : 'warning'}
-                          color={
-                            signupForm['name'].valid ? 'green.500' : 'red.500'
-                          }
-                        />
-                      }
-                    />
-                  )}
-                </InputGroup>
-              </FormControl>
-              <FormControl w='full' isRequired>
-                <FormLabel htmlFor='email'>Email</FormLabel>
-                <InputGroup>
-                  <InputLeftAddon
-                    children={<Icon name='email' color='gray.300' />}
-                  />
-                  <Input
-                    name='email'
-                    placeholder='e.g. example@gmail.com'
-                    onChange={this.inputChangeHandler}
-                    valid={signupForm['email'].valid}
-                    value={signupForm['email'].value}
-                    boxShadow={'inset 0 1px 2px rgba(27,31,35,.075)'}
-                    errorBorderColor='red.300'
-                    isInvalid={
-                      this.props.error &&
-                      this.props.error.msg &&
-                      this.props.error.msg.toLowerCase().includes('mail')
-                    }
-                  />
-                  {signupForm['email'].touched && (
-                    <InputRightElement
-                      style={{ transition: 'all .3s ease' }}
-                      children={
-                        <Icon
-                          name={signupForm['email'].valid ? 'check' : 'warning'}
-                          color={
-                            signupForm['email'].valid ? 'green.500' : 'red.500'
-                          }
-                        />
-                      }
-                    />
-                  )}
-                </InputGroup>
-              </FormControl>
-              <Box mt={1}>
-                <Divider style={{ border: '1px solid #EEE' }} />
-              </Box>
-              <FormControl w='full' isRequired>
-                <FormLabel htmlFor='password'>Password</FormLabel>
-                <InputGroup size='md'>
-                  <InputLeftAddon
-                    children={<Icon name='lock' color='gray.300' />}
-                  />
-                  <Input
-                    pr='4.5rem'
-                    name='password'
-                    type='password'
-                    placeholder='Enter password'
-                    onChange={this.inputChangeHandler}
-                    valid={signupForm['password'].valid}
-                    value={signupForm['password'].value}
-                    bg='red'
-                    boxShadow={'inset 0 1px 2px rgba(27,31,35,.075)'}
-                    errorBorderColor='red.300'
-                    isInvalid={
-                      this.props.error &&
-                      this.props.error.msg &&
-                      this.props.error.msg.toLowerCase().includes('password')
-                    }
-                  />
-                  {signupForm['password'].touched && (
-                    <InputRightElement
-                      style={{ transition: 'all .3s ease' }}
-                      children={
-                        <Icon
-                          name={
-                            signupForm['password'].valid ? 'check' : 'warning'
-                          }
-                          color={
-                            signupForm['password'].valid
-                              ? 'green.500'
-                              : 'red.500'
-                          }
-                        />
-                      }
-                    />
-                  )}
-                </InputGroup>
-              </FormControl>
-              <FormControl w='full' isRequired>
-                <FormLabel htmlFor='confirmPassword'>
-                  Re-Enter password
-                </FormLabel>
-                <InputGroup size='md'>
-                  <InputLeftAddon
-                    children={<Icon name='lock' color='gray.300' />}
-                  />
-                  <Input
-                    pr='4.5rem'
-                    name='confirmPassword'
-                    type='password'
-                    placeholder='Enter same password again'
-                    onChange={this.inputChangeHandler}
-                    valid={signupForm['confirmPassword'].valid}
-                    value={signupForm['confirmPassword'].value}
-                    bg='red'
-                    boxShadow={'inset 0 1px 2px rgba(27,31,35,.075)'}
-                    errorBorderColor='red.300'
-                    isInvalid={
-                      this.props.error &&
-                      this.props.error.msg &&
-                      this.props.error.msg.toLowerCase().includes('password')
-                    }
-                  />
-                  {signupForm['confirmPassword'].touched && (
-                    <InputRightElement
-                      style={{ transition: 'all .3s ease' }}
-                      children={
-                        <Icon
-                          name={
-                            signupForm['confirmPassword'].valid
-                              ? 'check'
-                              : 'warning'
-                          }
-                          color={
-                            signupForm['confirmPassword'].valid
-                              ? 'green.500'
-                              : 'red.500'
-                          }
-                        />
-                      }
-                    />
-                  )}
-                </InputGroup>
-              </FormControl>
-              <Box mt={1}>
-                <Divider style={{ border: '1px solid #EEE' }} />
-              </Box>
-              <FormControl w='70' maxW={'15rem'}>
-                <FormLabel htmlFor='referalEmail'>Referal Email</FormLabel>
-                <InputGroup>
-                  <InputLeftAddon
-                    children={<Icon name='email' color='gray.300' />}
-                  />
-                  <Input
-                    name='referalEmail'
-                    placeholder=''
-                    onChange={this.inputChangeHandler}
-                    valid={signupForm['referalEmail'].valid}
-                    value={signupForm['referalEmail'].value}
-                    boxShadow={'inset 0 1px 2px rgba(27,31,35,.075)'}
-                  />
-                </InputGroup>
-              </FormControl>
-              <FormHelperText>
-                By creating an account, you agree to our{' '}
-                <Link
-                  color='blue.600'
-                  fontWeight='500'
-                  as={RouterLink}
-                  to='/terms-of-service'
-                >
-                  Terms of Service
-                </Link>{' '}
-                &amp;{' '}
-                <Link
-                  color='blue.600'
-                  fontWeight='500'
-                  as={RouterLink}
-                  to='/privacy-policy'
-                >
-                  Privacy Policy
-                </Link>
-              </FormHelperText>
-            </Stack>
-            <Button
-              mt={5}
-              variantColor='blue'
-              type='submit'
-              w='full'
-              isDisabled={!formIsValid || this.props.loading}
-              isLoading={this.props.loading}
-              loadingText='Submitting'
-            >
-              Continue
-            </Button>
-          </form>
-          <Text mt={4} fontSize='1.09rem' textAlign='center'>
-            Already have an account?{' '}
-            <Link color='blue.500' as={RouterLink} to='/auth/login'>
-              Login
-              <Icon name='external-link' mx='2px' verticalAlign='middle' />
-            </Link>
+      <AuthLayout title='Create your account' switchText='Already have an account?' switchLabel='Log in' switchTo='/auth/login'>
+        <AuthError error={err} onClose={this.props.handleError} />
+        <form onSubmit={(e) => this.props.onSignup(e, signupForm)} noValidate>
+          <Field id='name' label='Full name' error={bad('name', 'Enter your name.')}>
+            <TextField id='name' name='name' autoComplete='name' placeholder='Your full name' value={f.name.value} onChange={this.inputChangeHandler} invalid={f.name.touched && !f.name.valid} />
+          </Field>
+          <Field id='email' label='Email' error={bad('email', 'Enter a valid email address.')}>
+            <TextField id='email' name='email' type='email' autoComplete='email' placeholder='you@example.com' value={f.email.value} onChange={this.inputChangeHandler} invalid={(f.email.touched && !f.email.valid) || serverAbout('mail')} />
+          </Field>
+          <Field id='password' label='Password' error={bad('password', 'Use at least 5 characters.')} hint='At least 5 characters'>
+            <PasswordField id='password' name='password' autoComplete='new-password' placeholder='Create a password' value={f.password.value} onChange={this.inputChangeHandler} invalid={(f.password.touched && !f.password.valid) || serverAbout('password')} />
+          </Field>
+          <Field id='confirmPassword' label='Confirm password' error={f.confirmPassword.touched && !matches ? 'Passwords don’t match yet.' : ''}>
+            <PasswordField id='confirmPassword' name='confirmPassword' autoComplete='new-password' placeholder='Enter the same password again' value={f.confirmPassword.value} onChange={this.inputChangeHandler} invalid={f.confirmPassword.touched && !matches} />
+          </Field>
+          <Field id='referalEmail' label='Referral email (optional)'>
+            <TextField id='referalEmail' name='referalEmail' type='email' autoComplete='off' placeholder='friend@example.com' value={f.referalEmail.value} onChange={this.inputChangeHandler} />
+          </Field>
+          <NdmButton type='submit' w='full' isDisabled={!formIsValid || !matches || this.props.loading} isLoading={this.props.loading} loadingText='Creating account'>
+            Create account
+          </NdmButton>
+          <Text fontSize='13px' color={colors.ink3} mt={4}>
+            By creating an account you agree to our Terms of Service and Privacy Policy.
           </Text>
-        </Box>
-      </>
+        </form>
+      </AuthLayout>
     );
   }
 }

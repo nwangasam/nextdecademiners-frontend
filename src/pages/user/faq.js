@@ -10,7 +10,7 @@ import {
   AccordionIcon,
 } from "@chakra-ui/core";
 
-const questions = [
+export const questions = [
   {
     question: "How many active deposits can I have?",
     answer:

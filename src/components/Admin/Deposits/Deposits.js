@@ -19,7 +19,7 @@ const Deposits = React.forwardRef((props, ref) => {
   };
 
   return (
-    <TabPanel ref={ref} {...props}>
+    <TabPanel ref={ref} {...props} px={0} pb={0}>
       <Skeleton isLoaded>
         {deposits &&
           deposits.map((deposit, i) => (
@@ -32,7 +32,7 @@ const Deposits = React.forwardRef((props, ref) => {
             />
           ))}
         {loading && <LoadingSkeleton loading={loading} />}
-        {error && <p>Error loading deposits</p>}
+        {error && <p role='alert'>We could not load deposits. Reload the page to try again.</p>}
       </Skeleton>
     </TabPanel>
   );
