@@ -1,109 +1,69 @@
-import React from "react";
-import { FaBitcoin, FaEthereum } from "react-icons/fa";
-import { ReactComponent as BitCoinCashIcon } from "../../assets/images/bitcoin-cash.svg";
-
+import React from 'react';
 import {
   Box,
-  Icon,
+  Flex,
   Heading,
   Menu,
+  MenuButton,
   MenuList,
   MenuItem,
-  Button,
-  MenuButton,
-} from "@chakra-ui/core";
+} from '@chakra-ui/core';
+import { FiChevronDown } from 'react-icons/fi';
 
-const Chart = () => {
-  const [currencyId, setCurrencyId] = React.useState("bitcoin");
+import { colors, COINS } from '../../design/tokens';
+import { CoinIcon, FOCUS_RING } from '../../design/ui';
 
-  const crypto = {
-    bitcoin: {
-      icon: FaBitcoin,
-      symbol: "BTC",
-      apiId: "859",
-      color: "orange",
-      label: "Bitcoin",
-    },
-    ethereum: {
-      icon: FaEthereum,
-      symbol: "ETH",
-      apiId: "145",
-      label: "Ethereum",
-      color: "gray",
-    },
-    "bitcoin-cash": {
-      icon: BitCoinCashIcon,
-      symbol: "BCH",
-      apiId: "157",
-      label: "Bitcoin Cash",
-      color: "yellow",
-    },
-  };
+// coinlib widget ids for each currency
+const API_IDS = { bitcoin: '859', ethereum: '145', 'bitcoin-cash': '157' };
+
+const Chart = (props) => {
+  const [currencyId, setCurrencyId] = React.useState('bitcoin');
+  const coin = COINS[currencyId];
 
   return (
-    <Box mt={{ base: 8, lg: 0 }} mx={{ base: 0, lg: 4}}>
-      <Menu my={4}>
-        <MenuButton as={Button} style={{ backgroundColor: 'transparent', border: '1px solid #EEE' }}>
-          <Heading
-            as="h1"
-            fontSize="18px"
-            fontWeight="600"
-            d="flex"
-            color="#000"
-            alignItems="center"
+    <Box as='section' aria-labelledby='chart-h' bg={colors.navy} color='white' borderRadius='16px' p={{ base: 4, md: 5 }} {...props}>
+      <Flex align='center' justify='space-between' mb={3}>
+        <Heading as='h2' id='chart-h' fontSize='18px' fontWeight='700'>Market</Heading>
+        <Menu>
+          <MenuButton
+            as='button'
+            aria-label={`Chart currency: ${coin.name}. Change currency`}
+            d='flex'
+            alignItems='center'
+            minH='44px'
+            px={3}
+            borderRadius='8px'
+            bg={colors.navy2}
+            fontSize='14px'
+            fontWeight='600'
+            _hover={{ bg: '#2C3C61' }}
+            _focus={FOCUS_RING}
           >
-            <Box
-              as={crypto[currencyId].icon}
-              mr={2}
-              size="30px"
-              color={`${crypto[currencyId].color}.400`}
-              d="inline"
-            >
-              </Box>{" "}
-              {crypto[currencyId].label + " " + crypto[currencyId].symbol}
-            <Icon
-              name="chevron-down"
-              size="30px"
-              pos="relative"
-              top="2.4px"
-              ml={4}
-            />
-          </Heading>
-        </MenuButton>
-        <MenuList>
-          <MenuItem minH="48px" onClick={() => setCurrencyId("bitcoin")}>
-            <Box size="1.4rem" rounded="full" as={FaBitcoin} mr="12px" />
-            <span>Bitcoin (BTC)</span>
-          </MenuItem>
-          <MenuItem minH="48px" onClick={() => setCurrencyId("ethereum")}>
-            <Box size="1.4rem" rounded="full" as={FaEthereum} mr="12px" />
-            <span>Ethereum (ETH)</span>
-          </MenuItem>
-          <MenuItem minH="48px" onClick={() => setCurrencyId("bitcoin-cash")}>
-            <Box size="1.4rem" rounded="full" as={FaBitcoin} mr="12px" />
-            <span>Bitcoin Cash (BCH)</span>
-          </MenuItem>
-        </MenuList>
-      </Menu>
-      <Box w="full" my={6}>
-        <Box h="540px" p="0px" m="0px" w="full">
-          <Box
-            as="iframe"
-            title={"Crypto Live Data"}
-            src={`https://widget.coinlib.io/widget?type=chart&theme=dark&coin_id=${crypto[currencyId].apiId}&pref_coin_id=1505`}
-            width="100%"
-            height="536px"
-            scrolling="auto"
-            marginWidth="0"
-            marginHeight="0"
-            frameBorder="0"
-            overflow="hidden"
-            borderradius="16px"
-            border="0"
-            style={{ border: 0, margin: 0, padding: 0, lineHeight: "14px" }}
-          ></Box>
-        </Box>
-      </Box>
+            <Flex align='center'>
+              <CoinIcon currency={currencyId} size={24} mr={2} />
+              {coin.name}
+              <Box as={FiChevronDown} size='16px' ml={2} aria-hidden='true' />
+            </Flex>
+          </MenuButton>
+          <MenuList color={colors.ink} zIndex='popover'>
+            {Object.values(COINS).map((c) => (
+              <MenuItem key={c.id} minH='44px' onClick={() => setCurrencyId(c.id)}>
+                <CoinIcon currency={c.id} size={24} mr={3} />
+                {c.name} ({c.symbol})
+              </MenuItem>
+            ))}
+          </MenuList>
+        </Menu>
+      </Flex>
+      <Box
+        as='iframe'
+        title={`${coin.name} live price chart`}
+        src={`https://widget.coinlib.io/widget?type=chart&theme=dark&coin_id=${API_IDS[currencyId]}&pref_coin_id=1505`}
+        w='100%'
+        h={{ base: '340px', lg: '420px' }}
+        borderRadius='8px'
+        style={{ border: 0, display: 'block' }}
+      />
     </Box>
   );
 };

@@ -63,7 +63,7 @@ const Users = React.forwardRef((props, ref) => {
   );
 
   return (
-    <TabPanel ref={ref} {...props} overflow='hidden'>
+    <TabPanel ref={ref} {...props} px={0} pb={0} overflow='hidden'>
       <Box pt='4'>
         <InputGroup>
           <InputLeftElement children={<Box as={FiSearch} color='gray.400' />} />
@@ -107,7 +107,7 @@ const Users = React.forwardRef((props, ref) => {
             />
           ))}
         {loading && <LoadingSkeleton loading={loading} />}
-        {error && 'Failed to load users!'}
+        {error && <Text role='alert' color='red.600'>We could not load users. Reload the page to try again.</Text>}
         <UserModal
           delUser={delUser}
           isOpen={isOpen}
@@ -133,12 +133,12 @@ const UserModal = memo(function ({
         <ModalHeader>Delete {delUser && delUser.name}?</ModalHeader>
         <ModalCloseButton />
         <ModalBody>
-          All {delUser && delUser.name}'s transaction will be deleted too!
+          All of {delUser && delUser.name}’s transactions will be deleted too. This cannot be undone.
         </ModalBody>
 
         <ModalFooter>
           <Button variantColor='blue' mr={3} onClick={onClose}>
-            Close
+            Keep user
           </Button>
           <Button
             onClick={() => confirmDeletingUser(delUser)}
@@ -146,8 +146,7 @@ const UserModal = memo(function ({
             variant='ghost'
             disabled={!delUser}
           >
-            Delete User <span role='img' aria-label="Delete user?">😥</span>
-            {/* {loading ? 'Deleting account...' : 'Delete User😥'} */}
+            Delete user
           </Button>
         </ModalFooter>
       </ModalContent>

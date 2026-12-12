@@ -1,71 +1,31 @@
-import React, { memo, useState } from 'react';
+import React, { memo } from 'react';
 import moment from 'moment';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Flex, Avatar, Box, Text, Badge, IconButton } from '@chakra-ui/core';
+import { Flex, Box, Text } from '@chakra-ui/core';
+import { FiTrash2 } from 'react-icons/fi';
 
-const MotionIconButton = motion.custom(IconButton);
+import { colors } from '../../../design/tokens';
+import { NdmButton } from '../../../design/ui';
 
-const User = ({ user, handleDeletingUser, elRef }) => {
-  const [del, setDel] = useState(false);
+const initials = (name) =>
+  (name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-  return (
-    <Flex
-      as='article'
-      key={user._id + Math.random()}
-      my={5}
-      align='center'
-      pos='relative'
-      ref={elRef}
-    >
-      <AvatarAction
-        del={del}
-        setDel={setDel}
-        username={user && user.name}
-        handleDeletingUser={handleDeletingUser}
-      />
-      <Box ml='3' onClick={() => setDel(false)}>
-        <Text fontWeight='bold'>
-          {user.name}
-          <Badge ml='1' variantColor='green' as='span'>
-            {moment(user.createdAt).fromNow().toString()}
-          </Badge>
-        </Text>
-        <Text fontSize='sm' color='blue.400'>
-          {user.email}
-        </Text>
-        <Text as='span' fontSize='.8rem' color='blue.400'>
-          Referal: {user.referalEmail ? user.referalEmail : 'None'}
-        </Text>
-      </Box>
+const User = ({ user, handleDeletingUser, elRef }) => (
+  <Flex as='article' ref={elRef} align='center' py={3} borderBottom={`1px solid ${colors.line2}`} style={{ gap: 12 }}>
+    <Flex w='40px' h='40px' borderRadius='999px' bg={colors.actionSoft} color={colors.action} align='center' justify='center' fontSize='13px' fontWeight='700' flexShrink={0} aria-hidden='true'>
+      {initials(user.name)}
     </Flex>
-  );
-};
-
-const AvatarAction = memo(({ username, handleDeletingUser, del, setDel }) => {
-  return (
-    <Flex cursor='pointer'>
-      <Avatar name={username} onClick={() => setDel(!del)} />
-      <AnimatePresence>
-        {del && (
-          <MotionIconButton
-            pos='absolute'
-            variantColor='red'
-            aria-label='Delete User'
-            size='lg'
-            icon='delete'
-            borderRadius='50%'
-            // opacity={del ? 1 : 0}
-            // pointerEvents={del ? 'all' : 'none'}
-            onClick={handleDeletingUser}
-            initial={{ opacity: 0, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.2 }}
-          />
-        )}
-      </AnimatePresence>
-    </Flex>
-  );
-});
+    <Box flex='1' minW='0'>
+      <Text fontSize='15px' fontWeight='700' isTruncated>{user.name}</Text>
+      <Text fontSize='13px' color={colors.ink2} isTruncated>{user.email}</Text>
+      <Text fontSize='13px' color={colors.ink3} isTruncated>
+        Referral: {user.referalEmail ? user.referalEmail : 'None'} · Joined {moment(user.createdAt).format('D MMM YYYY')}
+      </Text>
+    </Box>
+    <NdmButton kind='danger' size='sm' icon={FiTrash2} onClick={handleDeletingUser} aria-label={`Delete ${user.name}`}>
+      <Box as='span' d={{ base: 'none', md: 'inline' }}>Delete</Box>
+    </NdmButton>
+  </Flex>
+);
 
 export default memo(User, (prev, next) => {
   if (!prev.loading && prev.user._id === next.user._id) return true;

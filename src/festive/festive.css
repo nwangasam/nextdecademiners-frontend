@@ -1,0 +1,126 @@
+.festive-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34px;
+  background-repeat: repeat-x;
+  background-size: 186px 34px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.festive-hat-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.festive-hat {
+  position: absolute;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+.festive-snow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.festive-snow span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.65;
+  animation-name: festive-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes festive-fall {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(24px, 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow {
+    display: none;
+  }
+}
+
+.festive-pill {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(21, 33, 54, 0.72);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.festive-pill span {
+  color: #ffd055;
+}
+
+.festive-greeting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 14px 14px 14px 16px;
+  border: 1px solid #f6d3d0;
+  border-radius: 12px;
+  background: #fff7f6;
+  color: #353f52;
+}
+
+.festive-greeting img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.festive-greeting div {
+  flex: 1;
+  min-width: 0;
+}
+
+.festive-greeting strong {
+  display: block;
+  font-size: 15px;
+  color: #a4261f;
+}
+
+.festive-greeting p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.festive-greeting button {
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5b6478;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.festive-greeting button:hover {
+  background: #fbe9e7;
+}

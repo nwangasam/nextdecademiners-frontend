@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="80" y1="12" x2="80" y2="156" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4f7fb"/>
+      <stop offset="1" stop-color="#8e9aae"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="80" y1="26" x2="80" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7f8ca2"/>
+      <stop offset="1" stop-color="#c4cdda"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-1" cx="71" cy="48" r="33.746" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <title>NDM plan badges</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M80 12 L142.354 48 L142.354 120 L80 156 L17.646 120 L17.646 48 Z" fill="url(#linear-gradient-1)"/>
+    <path d="M80 26 L130.229 55 L130.229 113 L80 142 L29.771 113 L29.771 55 Z" fill="url(#linear-gradient-2)"/>
+    <path d="M38.111 59.971 C33.955 48.553 45.311 33.938 63.476 27.327 C81.64 20.716 99.734 24.612 103.889 36.029 C108.045 47.447 96.689 62.062 78.524 68.673 C60.36 75.284 42.266 71.388 38.111 59.971 Z" fill="url(#radial-gradient-1)"/>
+    <path d="M54 78 L80 64 L106 78 L106 88 L80 74 L54 88 Z" fill="#ffffff"/>
+    <path d="M54 94 L80 80 L106 94 L106 104 L80 90 L54 104 Z" fill="#ffffff"/>
+  </g>
+</svg>

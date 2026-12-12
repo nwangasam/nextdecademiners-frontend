@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="56" y1="18" x2="56" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc266"/>
+      <stop offset="1" stop-color="#e98500"/>
+    </linearGradient>
+  </defs>
+  <title>NDM spots</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M4 60 C4 29.072 29.072 4 60 4 C90.928 4 116 29.072 116 60 C116 90.928 90.928 116 60 116 C29.072 116 4 90.928 4 60 Z" fill="#e8f0fa"/>
+    <path d="M40 34 C40 25.163 47.163 18 56 18 C64.837 18 72 25.163 72 34 C72 42.837 64.837 50 56 50 C47.163 50 40 42.837 40 34 Z" fill="url(#linear-gradient-1)"/>
+    <path d="M26 36 L80 36 C83.314 36 86 38.686 86 42 L86 48 C86 51.314 83.314 54 80 54 L26 54 C22.686 54 20 51.314 20 48 L20 42 C20 38.686 22.686 36 26 36 Z" fill="#2b6cb0"/>
+    <path d="M30 44 L90 44 C95.523 44 100 48.477 100 54 L100 88 C100 93.523 95.523 98 90 98 L30 98 C24.477 98 20 93.523 20 88 L20 54 C20 48.477 24.477 44 30 44 Z" fill="#15213b"/>
+    <path d="M81 60 L97 60 C100.866 60 104 63.134 104 67 L104 75 C104 78.866 100.866 82 97 82 L81 82 C77.134 82 74 78.866 74 75 L74 67 C74 63.134 77.134 60 81 60 Z" fill="#2a3a60"/>
+    <path d="M82 71 C82 68.791 83.791 67 86 67 C88.209 67 90 68.791 90 71 C90 73.209 88.209 75 86 75 C83.791 75 82 73.209 82 71 Z" fill="#f7931a"/>
+  </g>
+</svg>

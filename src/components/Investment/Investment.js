@@ -1,36 +1,24 @@
-import React from "react";
+import React from 'react';
+import { Box, Heading, Text } from '@chakra-ui/core';
 
-import {
-  Flex,
-  Box,
-  Heading,
-  Text,
-} from "@chakra-ui/core";
-import { FaBitcoin } from "react-icons/fa";
-
+import { colors, usd } from '../../design/tokens';
+import { PLANS } from '../../design/plans';
 import InvestmentPlan from './plan';
+import { Panel } from '../../design/ui';
 
-const Investment = (props) => {
+
+const Investment = ({ user }) => {
+  const silver = PLANS.find((p) => p.id === 'silver');
+  const cycle = (1000 * parseFloat(silver.rate)) / 100;
   return (
-    <Box gridColumn={{ lg: "2 / 3"}}>
-      <Flex>
-        <Box as={FaBitcoin} mr={4} color="orange.400" size="48px"></Box>
-        <Box>
-          <Heading as="h2" size="xl" color="#353f52">
-            Invest Cryptocurrency
-          </Heading>
-          <Text
-            color="rgb(103, 113, 133)"
-            fontSize="20px"
-            fontWeight="500"
-            mt={2}
-            mb={10}
-          >
-            Deposit crypto and watch it grow.
-          </Text>
-        </Box>
-      </Flex>
-      <InvestmentPlan isAuth />
+    <Box>
+      <InvestmentPlan isAuth user={user} />
+      <Panel mt={5}>
+        <Heading as='h2' fontSize='16px' fontWeight='700' mb={1}>What {usd(1000)} on Silver earns</Heading>
+        <Text fontSize='14px' color={colors.ink2}>
+          Silver pays {silver.rate} of your deposit {silver.every}: {usd(cycle)} per cycle.
+        </Text>
+      </Panel>
     </Box>
   );
 };
